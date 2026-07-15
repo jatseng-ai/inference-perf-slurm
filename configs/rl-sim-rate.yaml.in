@@ -1,0 +1,47 @@
+# Cohere rate-limited long-context profile — Slurm template
+# Multi-stage constant-rate sweep (0.03 → 0.15 QPS); ~65 min of staged load alone.
+load:
+  type: constant
+  base_seed: 42
+  request_timeout: 1800
+  stages:
+    - rate: 0.03
+      duration: 900
+    - rate: 0.06
+      duration: 900
+    - rate: 0.09
+      duration: 900
+    - rate: 0.12
+      duration: 600
+    - rate: 0.15
+      duration: 600
+api:
+  type: completion
+  streaming: true
+server:
+  type: vllm
+  model_name: ${MODEL_NAME}
+  base_url: ${SERVER_BASE_URL}
+  ignore_eos: true
+tokenizer:
+  pretrained_model_name_or_path: ${TOKENIZER_PATH}
+data:
+  type: random
+  input_distribution:
+    min: 96000
+    max: 96000
+    mean: 96000
+    std_dev: 0
+  output_distribution:
+    min: 32000
+    max: 32000
+    mean: 32000
+    std_dev: 0
+storage:
+  local_storage:
+    path: ${RESULTS_DIR}
+report:
+  request_lifecycle:
+    summary: true
+    per_stage: true
+    per_request: true

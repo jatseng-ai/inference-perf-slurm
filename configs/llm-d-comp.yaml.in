@@ -1,0 +1,38 @@
+# Cohere llm-d completion sanity profile — Slurm template
+# K8s AUTO fields are resolved at submit time via render_config.sh
+load:
+  type: constant
+  request_timeout: 1800
+  stages:
+    - rate: 15
+      duration: 120
+api:
+  type: completion
+  streaming: true
+server:
+  type: vllm
+  model_name: ${MODEL_NAME}
+  base_url: ${SERVER_BASE_URL}
+  ignore_eos: true
+tokenizer:
+  pretrained_model_name_or_path: ${TOKENIZER_PATH}
+data:
+  type: random
+  input_distribution:
+    min: 8000
+    max: 8000
+    mean: 8000
+    std_dev: 0
+  output_distribution:
+    min: 1000
+    max: 1000
+    mean: 1000
+    std_dev: 0
+storage:
+  local_storage:
+    path: ${RESULTS_DIR}
+report:
+  request_lifecycle:
+    summary: true
+    per_stage: true
+    per_request: true

@@ -1,0 +1,37 @@
+# Original K8s / llm-d profile (AUTO placeholders resolved by harness at runtime).
+# Slurm template: configs/llm-d-comp.yaml.in
+load:
+  type: constant
+  request_timeout: 1800
+  stages:
+  - rate: 15
+    duration: 120
+api:
+  type: completion
+server:
+  type: vllm
+  model_name: AUTO
+  base_url: AUTO
+  ignore_eos: true
+tokenizer:
+  pretrained_model_name_or_path: AUTO
+data:
+  type: random
+  input_distribution:
+    min: 8000
+    max: 8000
+    mean: 8000
+    std_dev: 0
+  output_distribution:
+    min: 1000
+    max: 1000
+    mean: 1000
+    std_dev: 0
+storage:
+  local_storage:
+    path: AUTO
+report:
+  request_lifecycle:
+    summary: true
+    per_stage: true
+    per_request: true

@@ -1,0 +1,46 @@
+# Original K8s / llm-d profile (AUTO placeholders resolved by harness at runtime).
+# Slurm template: configs/rl-sim-rate.yaml.in
+# Note: bare `type: completion` was normalized to `api.type: completion` in the .in template.
+load:
+  type: constant
+  base_seed: 42
+  request_timeout: 1800
+  stages:
+    - rate: 0.03
+      duration: 900
+    - rate: 0.06
+      duration: 900
+    - rate: 0.09
+      duration: 900
+    - rate: 0.12
+      duration: 600
+    - rate: 0.15
+      duration: 600
+type: completion
+server:
+  type: vllm
+  model_name: AUTO
+  base_url: AUTO
+  ignore_eos: true
+tokenizer:
+  pretrained_model_name_or_path: AUTO
+data:
+  type: random
+  input_distribution:
+    min: 96000
+    max: 96000
+    mean: 96000
+    std_dev: 0
+  output_distribution:
+    min: 32000
+    max: 32000
+    mean: 32000
+    std_dev: 0
+storage:
+  local_storage:
+    path: AUTO
+report:
+  request_lifecycle:
+    summary: true
+    per_stage: true
+    per_request: true
