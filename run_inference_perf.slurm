@@ -11,16 +11,16 @@
 # Slurm harness for kubernetes-sigs/inference-perf workloads.
 # Converts Cohere llm-d K8s profiles (AUTO placeholders) to bare-metal/Slurm runs.
 #
-# Typical client-only run (vLLM already up on this node or reachable):
+# Typical client-only run (GLM-5.1-FP8 vLLM already up on this node or reachable):
 #   export WORKLOAD=llm-d-comp
-#   export MODEL_NAME="CohereLabs/c4ai-command-r7b-12-2024"
-#   export SERVER_BASE_URL="http://127.0.0.1:8000"
+#   export MODEL_NAME="zai-org/GLM-5.1-FP8"
+#   export SERVER_BASE_URL="http://127.0.0.1:8100"
 #   sbatch run_inference_perf.slurm
 #
 # Long-context rate sweep (~2+ hours of staged load):
 #   export WORKLOAD=rl-sim-rate
-#   export MODEL_NAME="CohereLabs/command-a-plus-05-2026-fp8"
-#   export SERVER_BASE_URL="http://<server-host>:8200"
+#   export MODEL_NAME="zai-org/GLM-5.1-FP8"
+#   export SERVER_BASE_URL="http://<server-host>:8100"
 #   sbatch --time=12:00:00 run_inference_perf.slurm
 #
 # Optional: chain after a vLLM server job

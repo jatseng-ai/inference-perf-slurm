@@ -21,10 +21,10 @@ Options:
   --no-wait          Skip server health check
 
 Examples:
-  ./submit.sh --workload llm-d-comp --model CohereLabs/c4ai-command-r7b-12-2024
-  ./submit.sh --workload rl-sim-rate --model CohereLabs/command-a-plus-05-2026-fp8 \
-    --endpoint http://node001:8200 --time 12:00:00
-  ./submit.sh --workload llm-d-comp --model "$MODEL" --dependency 12345
+  ./submit.sh --workload llm-d-comp --model zai-org/GLM-5.1-FP8 --endpoint http://127.0.0.1:8100
+  ./submit.sh --workload rl-sim-rate --model zai-org/GLM-5.1-FP8 \
+    --endpoint http://node001:8100 --time 12:00:00
+  ./submit.sh --workload llm-d-comp --model zai-org/GLM-5.1-FP8 --dependency 12345
 EOF
 }
 

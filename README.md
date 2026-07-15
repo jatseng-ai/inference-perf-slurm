@@ -48,17 +48,17 @@ cd inference-perf-slurm
 cp examples/env.example .env   # edit paths/token as needed
 source .env
 
-# Sanity benchmark (short)
+# Sanity benchmark (short) — GLM-5.1-FP8 server must already be up
 ./submit.sh \
   --workload llm-d-comp \
-  --model "CohereLabs/c4ai-command-r7b-12-2024" \
-  --endpoint "http://127.0.0.1:8000"
+  --model "zai-org/GLM-5.1-FP8" \
+  --endpoint "http://127.0.0.1:8100"
 
 # Long-context rate sweep (allow ~12h wall time)
 ./submit.sh \
   --workload rl-sim-rate \
-  --model "CohereLabs/command-a-plus-05-2026-fp8" \
-  --endpoint "http://<server-host>:8200" \
+  --model "zai-org/GLM-5.1-FP8" \
+  --endpoint "http://<server-host>:8100" \
   --time 12:00:00
 ```
 
