@@ -3,7 +3,9 @@
 load:
   type: constant
   base_seed: 42
-  request_timeout: 1800
+  # See rl-sim-rate-3stage.yaml.in: 1800 (Cohere's value, and the default) makes
+  # the 96k/32k shape unmeasurable on MI300X -- 32000 tokens needs ~2970 s.
+  request_timeout: ${REQUEST_TIMEOUT}
   stages:
     - rate: 0.03
       duration: 900
@@ -16,8 +18,10 @@ load:
     - rate: 0.15
       duration: 600
 api:
+  # Customer's original carried a stray top-level `type: completion`, which current
+  # upstream rejects (extra="forbid"). Moved under `api:` — semantically identical,
+  # since APIType already defaults to completion. `streaming` stays unset to match.
   type: completion
-  streaming: true
 server:
   type: vllm
   model_name: ${MODEL_NAME}

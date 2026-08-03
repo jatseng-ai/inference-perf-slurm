@@ -2,13 +2,18 @@
 # K8s AUTO fields are resolved at submit time via render_config.sh
 load:
   type: constant
-  request_timeout: 1800
+  # Cohere's value is 1800; REQUEST_TIMEOUT defaults to that. At 8000/1000 the
+  # generation itself is never the problem -- timeouts here are queue wait under
+  # overload, so raising this trades wall-clock for fewer spurious failures.
+  request_timeout: ${REQUEST_TIMEOUT}
   stages:
     - rate: 15
       duration: 120
 api:
+  # Customer's original omits `streaming`, so upstream's default (false) applies.
+  # Do not enable it: streaming changes the request payload and the TTFT/ITL
+  # accounting, which would make our numbers non-comparable to theirs.
   type: completion
-  streaming: true
 server:
   type: vllm
   model_name: ${MODEL_NAME}

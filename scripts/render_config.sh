@@ -36,18 +36,37 @@ OUTPUT="$2"
 
 export TOKENIZER_PATH="${TOKENIZER_PATH:-$MODEL_NAME}"
 export RESULTS_DIR="${RESULTS_DIR:-./results}"
+# Cohere's configs use 1800. Keep that as the default so an unset environment
+# still reproduces their run exactly; raise it only deliberately, per-run.
+export REQUEST_TIMEOUT="${REQUEST_TIMEOUT:-1800}"
 
 mkdir -p "$RESULTS_DIR"
 
+# `&` and `|` are meaningful in a sed replacement, so a model path or URL
+# containing either would be silently mangled into an invalid config.
+sed_escape() { printf '%s' "$1" | sed -e 's/[\\&|]/\\&/g'; }
+
 sed \
-  -e "s|\${MODEL_NAME}|${MODEL_NAME}|g" \
-  -e "s|\${SERVER_BASE_URL}|${SERVER_BASE_URL}|g" \
-  -e "s|\${TOKENIZER_PATH}|${TOKENIZER_PATH}|g" \
-  -e "s|\${RESULTS_DIR}|${RESULTS_DIR}|g" \
+  -e "s|\${MODEL_NAME}|$(sed_escape "$MODEL_NAME")|g" \
+  -e "s|\${SERVER_BASE_URL}|$(sed_escape "$SERVER_BASE_URL")|g" \
+  -e "s|\${TOKENIZER_PATH}|$(sed_escape "$TOKENIZER_PATH")|g" \
+  -e "s|\${RESULTS_DIR}|$(sed_escape "$RESULTS_DIR")|g" \
+  -e "s|\${REQUEST_TIMEOUT}|$(sed_escape "$REQUEST_TIMEOUT")|g" \
   "$TEMPLATE" > "$OUTPUT"
+
+if grep -q '\${' "$OUTPUT"; then
+  echo "ERROR: unresolved placeholders remain in $OUTPUT:" >&2
+  grep -n '\${' "$OUTPUT" >&2
+  exit 1
+fi
 
 echo "Rendered config: $OUTPUT"
 echo "  model:      $MODEL_NAME"
 echo "  endpoint:   $SERVER_BASE_URL"
 echo "  tokenizer:  $TOKENIZER_PATH"
 echo "  results:    $RESULTS_DIR"
+if [[ "$REQUEST_TIMEOUT" != "1800" ]]; then
+  echo "  timeout:    ${REQUEST_TIMEOUT}s  (DEVIATES from Cohere's 1800s)"
+else
+  echo "  timeout:    ${REQUEST_TIMEOUT}s  (Cohere parity)"
+fi
